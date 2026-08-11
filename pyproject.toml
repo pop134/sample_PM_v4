@@ -32,6 +32,9 @@ include = ["app*"]
 [tool.pytest.ini_options]
 addopts = "-q"
 testpaths = ["tests"]
+# Put the repository root on sys.path so `import app` works when pytest is
+# invoked directly (e.g. in CI), not only via `python -m pytest`.
+pythonpath = ["."]
 
 [project.scripts]
 cooking-companion = "app.cli:main"
