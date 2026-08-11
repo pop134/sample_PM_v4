@@ -102,3 +102,35 @@ def resolve_session(db: Session, raw_token: str) -> User | None:
     if user is None or not user.is_active:
         return None
     return user
+
+
+def logout(db: Session, raw_token: str) -> None:
+    """Revoke the session identified by the token, if it exists."""
+
+    session = SessionRepository(db).get_by_token_hash(hash_token(raw_token))
+    if session is not None:
+        SessionRepository(db).revoke(session)
+        db.commit()
+
+
+def list_sessions(db: Session, *, user: User) -> list[SessionModel]:
+    """Return the user's sessions, most recent first."""
+
+    return SessionRepository(db).list_for_user(user.id)
+
+
+def logout_others(db: Session, *, user: User, keep_token: str) -> int:
+    """Revoke all of the user's active sessions except the current one.
+
+    Returns the number of sessions revoked.
+    """
+
+    repo = SessionRepository(db)
+    keep_hash = hash_token(keep_token)
+    revoked = 0
+    for session in repo.list_for_user(user.id):
+        if session.token_hash != keep_hash and session.is_active:
+            repo.revoke(session)
+            revoked += 1
+    db.commit()
+    return revoked
