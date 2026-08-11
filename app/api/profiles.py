@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import current_user
 from app.core.database import get_db
 from app.models import User
-from app.schemas.user import ProfileRead
+from app.schemas.user import ProfileRead, ProfileUpdate
 from app.services import profiles as profile_service
 
 router = APIRouter(tags=["profiles"])
@@ -21,6 +21,19 @@ def read_own_profile(
     """Return the authenticated user's profile."""
 
     profile = profile_service.get_own_profile(db, user=user)
+    return ProfileRead.model_validate(profile)
+
+
+@router.patch("/me/profile", response_model=ProfileRead)
+def update_own_profile(
+    payload: ProfileUpdate,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> ProfileRead:
+    """Update the authenticated user's profile (partial)."""
+
+    changes = payload.model_dump(exclude_unset=True)
+    profile = profile_service.update_own_profile(db, user=user, changes=changes)
     return ProfileRead.model_validate(profile)
 
 

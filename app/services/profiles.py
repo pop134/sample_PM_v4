@@ -34,3 +34,18 @@ def get_public_profile(db: Session, *, user_id: int) -> Profile:
     if user is None or not user.is_active:
         raise NotFoundError("user not found")
     return _ensure_profile(db, user)
+
+
+def update_own_profile(db: Session, *, user: User, changes: dict) -> Profile:
+    """Apply the provided fields to the user's profile and return it.
+
+    Only keys present in ``changes`` are written, so callers can send partial
+    updates. The ``preferences`` map, when supplied, replaces the stored one.
+    """
+
+    profile = _ensure_profile(db, user)
+    for field, value in changes.items():
+        setattr(profile, field, value)
+    db.commit()
+    db.refresh(profile)
+    return profile
