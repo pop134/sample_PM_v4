@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <h1>Cook, capture, and share.</h1>
+  <p>
+    Browse and follow step-by-step recipes, snap photos of your dishes, log your
+    cooking sessions, and review each other's cooking — all in one place.
+  </p>
+</section>
+
+<section class="feature-grid">
+  {% for feature in features %}
+  <article class="feature-card">
+    <h2>{{ feature.title }}</h2>
+    <p>{{ feature.description }}</p>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}
