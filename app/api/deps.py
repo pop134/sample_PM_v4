@@ -46,3 +46,12 @@ def current_user(user: User | None = Depends(optional_current_user)) -> User:
     if user is None:
         raise AuthError("authentication required", code="not_authenticated")
     return user
+
+
+def current_token(request: Request) -> str:
+    """Return the raw bearer token, requiring one to be present."""
+
+    token = _extract_bearer_token(request)
+    if token is None:
+        raise AuthError("authentication required", code="not_authenticated")
+    return token
