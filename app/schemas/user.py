@@ -37,6 +37,17 @@ class UserRead(BaseModel):
     profile: ProfileRead | None = None
 
 
+class ProfileUpdate(BaseModel):
+    """Partial update for a profile; only provided fields are changed."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    display_name: str | None = Field(default=None, max_length=100)
+    bio: str | None = Field(default=None, max_length=2000)
+    avatar_ref: str | None = Field(default=None, max_length=255)
+    preferences: dict | None = None
+
+
 class UserCreate(BaseModel):
     """Payload for registering a new account."""
 
