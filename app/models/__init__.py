@@ -9,5 +9,6 @@ from __future__ import annotations
 
 # Feature models are imported here as they are implemented so that a single
 # ``import app.models`` wires up the whole schema.
+from app.models.user import Profile, User
 
-__all__: list[str] = []
+__all__ = ["User", "Profile"]
