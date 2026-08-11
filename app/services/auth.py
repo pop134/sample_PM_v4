@@ -88,3 +88,17 @@ def issue_session(db: Session, *, user: User) -> IssuedSession:
     db.commit()
     db.refresh(session)
     return IssuedSession(token=raw_token, session=session, expires_in=ttl)
+
+
+def resolve_session(db: Session, raw_token: str) -> User | None:
+    """Return the user for a valid, active session token, else ``None``."""
+
+    if not raw_token:
+        return None
+    session = SessionRepository(db).get_by_token_hash(hash_token(raw_token))
+    if session is None or not session.is_active:
+        return None
+    user = UserRepository(db).get(session.user_id)
+    if user is None or not user.is_active:
+        return None
+    return user
