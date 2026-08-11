@@ -8,11 +8,18 @@ features.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from datetime import timedelta
+
 from sqlalchemy.orm import Session
 
-from app.core.errors import ConflictError
-from app.core.security import hash_password
+from app.core.config import get_settings
+from app.core.errors import AuthError, ConflictError
+from app.core.security import generate_token, hash_password, hash_token, verify_password
+from app.models import Session as SessionModel
 from app.models import User
+from app.models.base import utcnow
+from app.repositories.sessions import SessionRepository
 from app.repositories.users import UserRepository
 
 
@@ -35,3 +42,49 @@ def register_user(db: Session, *, email: str, username: str, password: str) -> U
     db.commit()
     db.refresh(user)
     return user
+
+
+def authenticate(db: Session, *, identifier: str, password: str) -> User:
+    """Return the user matching the identifier and password, or raise.
+
+    The identifier may be an email address or a username. The same error is
+    raised whether the account is unknown or the password is wrong, so callers
+    cannot probe which usernames exist.
+    """
+
+    users = UserRepository(db)
+    identifier = identifier.strip()
+    user = users.get_by_email(identifier.lower()) or users.get_by_username(identifier)
+    if user is None or not verify_password(password, user.password_hash):
+        raise AuthError("invalid credentials", code="invalid_credentials")
+    if not user.is_active:
+        raise AuthError("account is disabled", code="account_disabled")
+    return user
+
+
+@dataclass(frozen=True)
+class IssuedSession:
+    """A freshly issued session and the raw token to hand to the client."""
+
+    token: str
+    session: SessionModel
+    expires_in: int
+
+
+def issue_session(db: Session, *, user: User) -> IssuedSession:
+    """Create a persisted session for the user and return the raw token.
+
+    Only the hash of the token is stored; the raw value is returned once and
+    never again.
+    """
+
+    ttl = get_settings().session_ttl_seconds
+    raw_token = generate_token()
+    session = SessionRepository(db).create(
+        user_id=user.id,
+        token_hash=hash_token(raw_token),
+        expires_at=utcnow() + timedelta(seconds=ttl),
+    )
+    db.commit()
+    db.refresh(session)
+    return IssuedSession(token=raw_token, session=session, expires_in=ttl)

@@ -56,6 +56,16 @@ def generate_token() -> str:
     return secrets.token_urlsafe(32)
 
 
+def hash_token(token: str) -> str:
+    """Return a deterministic SHA-256 hash of an opaque token.
+
+    Session tokens are stored hashed so a database leak does not expose usable
+    credentials; the hash is deterministic so a presented token can be looked up.
+    """
+
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
 def sign_payload(payload: dict, *, salt: str = "generic") -> str:
     """Serialise and sign a small payload into a URL-safe token."""
 

@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     # Where uploaded media is stored on disk.
     media_root: Path = BASE_DIR / "media_store"
 
+    # How long an issued login session stays valid, in seconds (default 14 days).
+    session_ttl_seconds: int = 60 * 60 * 24 * 14
+
     # Default page size for list endpoints.
     default_page_size: int = 20
     max_page_size: int = 100
