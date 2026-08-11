@@ -7,7 +7,7 @@ two apart lets profile fields grow without touching the authentication path.
 
 from __future__ import annotations
 
-from sqlalchemy import ForeignKey, String, Text
+from sqlalchemy import JSON, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -47,6 +47,8 @@ class Profile(IntPrimaryKey, TimestampMixin, Base):
     bio: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Reference to a stored avatar image (media is managed by a later feature).
     avatar_ref: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # Free-form user preferences (e.g. dietary tags, measurement units).
+    preferences: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
 
     user: Mapped["User"] = relationship(back_populates="profile")
 

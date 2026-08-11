@@ -22,6 +22,7 @@ class ProfileRead(BaseModel):
     display_name: str | None = None
     bio: str | None = None
     avatar_ref: str | None = None
+    preferences: dict = {}
 
 
 class UserRead(BaseModel):
